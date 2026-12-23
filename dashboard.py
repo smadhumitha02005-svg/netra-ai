@@ -19,13 +19,15 @@ st.markdown("""
     100% { background-position: 0% 50%; }
 }
 h2, h3 {
-    color: #0b3b6e !important;
+    color: #ffffff !important;
     font-weight: 800 !important;
     letter-spacing: 0.4px;
     border-bottom: 3px solid #22d3ee;
     padding-bottom: 6px;
 }
-p, label, span { color: #1f2937 !important; font-size: 16px; }
+p, label, span { color: #ffffff !important; font-size: 16px; }
+button p, button span { color: #111827 !important; }
+div[data-testid="stAlert"] p { color: #111827 !important; }
 input, textarea { color: #111827 !important; background: white !important; }
 div[data-baseweb="select"] > div { background: white !important; color: #111827 !important; }
 div[data-testid="stVerticalBlockBorderWrapper"] {
