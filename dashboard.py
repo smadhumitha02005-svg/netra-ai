@@ -6,6 +6,8 @@ st.set_page_config(page_title="Netra AI", page_icon="🛡️", layout="wide")
 
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+* { font-family: 'Poppins', sans-serif !important; }
 .stApp {
     background: linear-gradient(135deg, #020617, #0f2a4a, #164e63);
     background-size: 200% 200%;
@@ -16,16 +18,22 @@ st.markdown("""
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
-h1, h2, h3 { color: #0f2a4a !important; }
-p, label, span { color: #111827 !important; }
+h2, h3 {
+    color: #0b3b6e !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px;
+    border-bottom: 3px solid #22d3ee;
+    padding-bottom: 6px;
+}
+p, label, span { color: #1f2937 !important; font-size: 16px; }
 input, textarea { color: #111827 !important; background: white !important; }
 div[data-baseweb="select"] > div { background: white !important; color: #111827 !important; }
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(255,255,255,0.96);
-    border: 2px solid #22d3ee;
-    border-radius: 18px;
-    padding: 16px;
-    box-shadow: 0 0 18px rgba(34,211,238,0.45);
+    background: linear-gradient(160deg, #ffffff, #e0f2fe);
+    border: 2px solid #38bdf8;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(2,132,199,0.35);
     animation: fadein 0.7s ease;
 }
 @keyframes fadein {
