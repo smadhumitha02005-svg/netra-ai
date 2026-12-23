@@ -32,16 +32,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
 }
-button {
-    border-radius: 12px !important;
-    transition: transform 0.2s ease;
-}
+button { border-radius: 12px !important; transition: transform 0.2s ease; }
 button:hover { transform: scale(1.05); }
-.hero {
-    text-align: center;
-    color: white;
-    padding: 22px 10px;
-}
+.hero { text-align: center; color: white; padding: 22px 10px; }
 .hero h1 {
     color: white !important;
     font-size: 52px;
@@ -49,18 +42,12 @@ button:hover { transform: scale(1.05); }
     margin: 4px;
 }
 .hero p { color: #cffafe !important; font-size: 18px; }
-.dolls {
-    font-size: 46px;
-    animation: floaty 2s ease-in-out infinite;
-}
+.dolls { font-size: 46px; animation: floaty 2s ease-in-out infinite; }
 @keyframes floaty {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-10px); }
 }
-.siren {
-    font-size: 28px;
-    animation: blink 1s infinite;
-}
+.siren { font-size: 28px; animation: blink 1s infinite; }
 @keyframes blink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.25; }
@@ -122,4 +109,103 @@ with right:
             send = st.form_submit_button("Send ➤")
         if send and approved and not st.session_state.stopped:
             st.session_state.messages.append("Scammer: " + scammer_message)
-            history = "\n".join(st.session
+            history = chr(10).join(st.session_state.messages)
+            prompt = (
+                "You are a fake " + persona + " persona in a police honeypot demo. "
+                "Reply in the same language as the scammer: Tamil, English or Tanglish. "
+                "Keep it short and natural. Ask questions so the scammer reveals "
+                "UPI, phone, Telegram or bank details. Never pay money, never share "
+                "OTP, never say you are AI or police. One short reply only. "
+                + history + " Persona:"
+            )
+            try:
+                result = client.interactions.create(
+                    model="gemini-3.5-flash-lite", input=prompt)
+                reply = result.output_text.strip()
+            except Exception:
+                reply = "Okay, what should I do next?"
+            st.session_state.messages.append("Persona: " + reply)
+        for message in st.session_state.messages:
+            if message.startswith("Scammer:"):
+                st.error("🦹 " + message)
+            else:
+                st.success("🤖 " + message)
+
+all_text = " ".join(st.session_state.messages).lower()
+if "loan" in all_text:
+    scam_type = "Fake Loan"
+elif "otp" in all_text or "kyc" in all_text or "bank" in all_text:
+    scam_type = "OTP / Bank Fraud"
+elif "invest" in all_text or "crypto" in all_text or "trading" in all_text:
+    scam_type = "Fake Investment"
+elif "parcel" in all_text or "courier" in all_text or "customs" in all_text:
+    scam_type = "Courier Fraud"
+elif "job" in all_text:
+    scam_type = "Fake Part-Time Job"
+else:
+    scam_type = "-"
+
+extracted = []
+for message in st.session_state.messages:
+    for word in message.split():
+        word = word.strip(",.")
+        if "@" in word and word not in extracted:
+            extracted.append(word)
+        if word.isdigit() and len(word) >= 10 and word not in extracted:
+            extracted.append(word)
+
+for detail in extracted:
+    if detail not in st.session_state.checked:
+        found = db.execute(
+            "SELECT detail FROM cases WHERE detail = ?", (detail,)).fetchone()
+        if found:
+            st.session_state.matches.append(detail)
+        db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)",
+                   (detail, scam_type))
+        db.commit()
+        st.session_state.checked.append(detail)
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    with st.container(border=True):
+        st.subheader("🔎 Extracted Details")
+        for detail in extracted:
+            st.write("📌", detail)
+            if detail in st.session_state.matches:
+                st.warning("🚨 MATCH: " + detail + " found in an old case!")
+            else:
+                st.success("✅ New detail saved to database")
+
+with col2:
+    with st.container(border=True):
+        st.subheader("🕸️ Link Graph")
+        graph = (
+            'digraph { layout=neato; bgcolor="white"; '
+            'node [shape=box, style="rounded,filled", fillcolor="#dbeafe", '
+            'color="#0284c7", fontcolor="#111827", fontsize=13]; '
+            'edge [color="#0891b2", penwidth=2]; '
+            'Suspect [shape=circle, width=1.3, fillcolor="#fecaca", '
+            'color="#dc2626", fontsize=16]; '
+            '"Old Case" [fillcolor="#bbf7d0", color="#16a34a"]; '
+        )
+        for detail in extracted:
+            graph += 'Suspect -> "' + detail + '"; '
+            if detail in st.session_state.matches:
+                graph += '"' + detail + '" -> "Old Case"; '
+        graph += "}"
+        st.graphviz_chart(graph)
+
+with col3:
+    with st.container(border=True):
+        st.subheader("👤 Suspect Profile")
+        st.metric("Scam Type", scam_type)
+        st.write("Persona:", persona)
+        report = "Netra AI Report" + chr(10) + "Scam Type: " + scam_type + chr(10) + chr(10).join(extracted)
+        st.download_button("📄 Download Report", report, "report.txt")
+
+with st.container(border=True):
+    st.subheader("🗄️ Saved Database Details")
+    rows = db.execute("SELECT detail, scam_type FROM cases").fetchall()
+    for detail, saved_type in rows:
+        st.write("💾", detail, "|", saved_type)
