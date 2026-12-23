@@ -19,7 +19,6 @@ button { border-radius: 10px !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# Database
 db = sqlite3.connect("netra.db", check_same_thread=False)
 db.execute("CREATE TABLE IF NOT EXISTS cases (detail TEXT PRIMARY KEY, scam_type TEXT)")
 db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)",
@@ -45,7 +44,7 @@ left, right = st.columns([1, 2])
 with left:
     with st.container(border=True):
         st.subheader("Officer Control")
-        persona = st.selectbox("Persona select pannu", [
+        persona = st.selectbox("Select Persona", [
             "Student - Part Time Job", "Loan Applicant", "Bank Customer",
             "Investor", "Parcel Receiver",
         ])
@@ -58,7 +57,7 @@ with left:
             st.session_state.matches = []
             st.session_state.checked = []
         if not approved:
-            st.warning("Officer approve panna apram dhaan chat start aagum")
+            st.warning("Chat will start after officer approval")
         if st.session_state.stopped:
             st.error("Chat stopped by officer")
 
@@ -66,24 +65,25 @@ with right:
     with st.container(border=True):
         st.subheader("💬 Live Chat")
         with st.form("chat_form", clear_on_submit=True):
-            scammer_message = st.text_input("Scammer message type pannu")
+            scammer_message = st.text_input("Enter scammer message")
             send = st.form_submit_button("Send")
         if send and approved and not st.session_state.stopped:
             st.session_state.messages.append("Scammer: " + scammer_message)
             history = "\n".join(st.session_state.messages)
             prompt = (
                 "You are a fake " + persona + " persona in a police honeypot demo. "
-                "Reply in short simple Tanglish. Ask natural questions so the "
-                "scammer reveals UPI, phone, Telegram or bank details. Never pay "
-                "money, never share OTP, never say you are AI or police. "
-                "One short reply only.\n\n" + history + "\nPersona:"
+                "Reply in the same language as the scammer: Tamil, English or Tanglish. "
+                "Keep it short and natural. Ask questions so the scammer reveals "
+                "UPI, phone, Telegram or bank details. Never pay money, never share "
+                "OTP, never say you are AI or police. One short reply only.\n\n"
+                + history + "\nPersona:"
             )
             try:
                 result = client.interactions.create(
                     model="gemini-3.5-flash-lite", input=prompt)
                 reply = result.output_text.strip()
             except Exception:
-                reply = "Seri anna, apram enna pannanum?"
+                reply = "Okay, what should I do next?"
             st.session_state.messages.append("Persona: " + reply)
         for message in st.session_state.messages:
             if message.startswith("Scammer:"):
@@ -114,7 +114,6 @@ for message in st.session_state.messages:
         if word.isdigit() and len(word) >= 10 and word not in extracted:
             extracted.append(word)
 
-# Check old database first, then save new details
 for detail in extracted:
     if detail not in st.session_state.checked:
         found = db.execute(
@@ -134,9 +133,9 @@ with col1:
         for detail in extracted:
             st.write("-", detail)
             if detail in st.session_state.matches:
-                st.warning("MATCH: " + detail + " pazhaya case-la irukku!")
+                st.warning("MATCH: " + detail + " found in an old case!")
             else:
-                st.success("Pudhu detail database-la save aayiduchu")
+                st.success("New detail saved to database")
 
 with col2:
     with st.container(border=True):
@@ -163,7 +162,7 @@ with col3:
         st.download_button("Download Report", report, "report.txt")
 
 with st.container(border=True):
-    st.subheader("🗄️ Database-la irukka details")
+    st.subheader("🗄️ Saved Database Details")
     rows = db.execute("SELECT detail, scam_type FROM cases").fetchall()
     for detail, saved_type in rows:
         st.write("-", detail, "|", saved_type)
