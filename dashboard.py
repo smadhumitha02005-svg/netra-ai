@@ -5,12 +5,14 @@ st.set_page_config(page_title="Netra AI", page_icon="🛡️", layout="wide")
 
 st.markdown("""
 <style>
-.stApp { background: linear-gradient(135deg, #0f172a, #1e3a5f); color: white; }
-h1, h2, h3, p, label { color: white !important; }
+.stApp { background: linear-gradient(135deg, #dbeafe, #eff6ff); }
+h1, h2, h3 { color: #0f2a4a !important; }
+p, label, span { color: #111827 !important; }
+input, textarea { color: #111827 !important; background: white !important; }
+div[data-baseweb="select"] > div { background: white !important; color: #111827 !important; }
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(255,255,255,0.08);
-    border-radius: 16px;
-    padding: 16px;
+    background: white; border-radius: 16px; padding: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
 }
 button { border-radius: 10px !important; }
 </style>
@@ -32,11 +34,8 @@ with left:
     with st.container(border=True):
         st.subheader("Officer Control")
         persona = st.selectbox("Persona select pannu", [
-            "Student - Part Time Job",
-            "Loan Applicant",
-            "Bank Customer",
-            "Investor",
-            "Parcel Receiver",
+            "Student - Part Time Job", "Loan Applicant", "Bank Customer",
+            "Investor", "Parcel Receiver",
         ])
         approved = st.checkbox("Officer Approve")
         if st.button("Stop Chat"):
@@ -55,27 +54,23 @@ with right:
         with st.form("chat_form", clear_on_submit=True):
             scammer_message = st.text_input("Scammer message type pannu")
             send = st.form_submit_button("Send")
-
         if send and approved and not st.session_state.stopped:
             st.session_state.messages.append("Scammer: " + scammer_message)
             history = "\n".join(st.session_state.messages)
             prompt = (
                 "You are a fake " + persona + " persona in a police honeypot demo. "
-                "Reply in short simple Tanglish like a normal person. "
-                "Ask natural questions so the scammer reveals UPI, phone, "
-                "Telegram or bank details. Never pay money, never share OTP, "
-                "never say you are AI or police. One short reply only.\n\n"
-                + history + "\nPersona:"
+                "Reply in short simple Tanglish. Ask natural questions so the "
+                "scammer reveals UPI, phone, Telegram or bank details. Never pay "
+                "money, never share OTP, never say you are AI or police. "
+                "One short reply only.\n\n" + history + "\nPersona:"
             )
             try:
                 result = client.interactions.create(
-                    model="gemini-3.5-flash-lite", input=prompt
-                )
+                    model="gemini-3.5-flash-lite", input=prompt)
                 reply = result.output_text.strip()
             except Exception:
                 reply = "Seri anna, apram enna pannanum?"
             st.session_state.messages.append("Persona: " + reply)
-
         for message in st.session_state.messages:
             if message.startswith("Scammer:"):
                 st.error(message)
@@ -104,12 +99,17 @@ with col1:
 with col2:
     with st.container(border=True):
         st.subheader("🕸️ Link Graph")
-        graph = "digraph { Suspect"
+        graph = (
+            'digraph { bgcolor="white"; '
+            'node [shape=ellipse, style=filled, fillcolor="#dbeafe", '
+            'color="#1d4ed8", fontcolor="#111827", fontsize=14]; '
+            'Suspect [fillcolor="#fecaca", color="#dc2626"]; '
+        )
         for detail in extracted:
-            graph += ' -> "' + detail + '"'
+            graph += 'Suspect -> "' + detail + '"; '
             if detail in old_cases:
-                graph += ' "' + detail + '" -> "Old Case"'
-        graph += " }"
+                graph += '"' + detail + '" -> "Old Case"; '
+        graph += "}"
         st.graphviz_chart(graph)
 
 with col3:
@@ -127,7 +127,7 @@ with col3:
         elif "job" in all_text:
             scam_type = "Fake Part-Time Job"
         else:
-            scam_type = " "
+            scam_type = "-"
         st.metric("Scam Type", scam_type)
         st.write("Persona:", persona)
         report = "Netra AI Report\nScam Type: " + scam_type + "\n" + "\n".join(extracted)
