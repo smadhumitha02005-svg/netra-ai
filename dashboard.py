@@ -1,3 +1,4 @@
+import sqlite3
 import streamlit as st
 from google import genai
 
@@ -18,6 +19,13 @@ button { border-radius: 10px !important; }
 </style>
 """, unsafe_allow_html=True)
 
+# Database
+db = sqlite3.connect("netra.db", check_same_thread=False)
+db.execute("CREATE TABLE IF NOT EXISTS cases (detail TEXT PRIMARY KEY, scam_type TEXT)")
+db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)",
+           ("quickjob@okaxis", "Fake Part-Time Job"))
+db.commit()
+
 st.title("🛡️ Netra AI")
 st.caption("Police Honeypot Dashboard • Team Aran")
 
@@ -27,6 +35,10 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "stopped" not in st.session_state:
     st.session_state.stopped = False
+if "matches" not in st.session_state:
+    st.session_state.matches = []
+if "checked" not in st.session_state:
+    st.session_state.checked = []
 
 left, right = st.columns([1, 2])
 
@@ -43,6 +55,8 @@ with left:
         if st.button("Start Again"):
             st.session_state.stopped = False
             st.session_state.messages = []
+            st.session_state.matches = []
+            st.session_state.checked = []
         if not approved:
             st.warning("Officer approve panna apram dhaan chat start aagum")
         if st.session_state.stopped:
@@ -77,14 +91,40 @@ with right:
             else:
                 st.success(message)
 
-old_cases = ["quickjob@okaxis"]
+all_text = " ".join(st.session_state.messages).lower()
+if "loan" in all_text:
+    scam_type = "Fake Loan"
+elif "otp" in all_text or "kyc" in all_text or "bank" in all_text:
+    scam_type = "OTP / Bank Fraud"
+elif "invest" in all_text or "crypto" in all_text or "trading" in all_text:
+    scam_type = "Fake Investment"
+elif "parcel" in all_text or "courier" in all_text or "customs" in all_text:
+    scam_type = "Courier Fraud"
+elif "job" in all_text:
+    scam_type = "Fake Part-Time Job"
+else:
+    scam_type = "-"
+
 extracted = []
 for message in st.session_state.messages:
     for word in message.split():
+        word = word.strip(",.")
         if "@" in word and word not in extracted:
             extracted.append(word)
-        if word.isdigit() and len(word) == 10 and word not in extracted:
+        if word.isdigit() and len(word) >= 10 and word not in extracted:
             extracted.append(word)
+
+# Check old database first, then save new details
+for detail in extracted:
+    if detail not in st.session_state.checked:
+        found = db.execute(
+            "SELECT detail FROM cases WHERE detail = ?", (detail,)).fetchone()
+        if found:
+            st.session_state.matches.append(detail)
+        db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)",
+                   (detail, scam_type))
+        db.commit()
+        st.session_state.checked.append(detail)
 
 col1, col2, col3 = st.columns(3)
 
@@ -93,8 +133,10 @@ with col1:
         st.subheader("🔎 Extracted Details")
         for detail in extracted:
             st.write("-", detail)
-            if detail in old_cases:
+            if detail in st.session_state.matches:
                 st.warning("MATCH: " + detail + " pazhaya case-la irukku!")
+            else:
+                st.success("Pudhu detail database-la save aayiduchu")
 
 with col2:
     with st.container(border=True):
@@ -107,7 +149,7 @@ with col2:
         )
         for detail in extracted:
             graph += 'Suspect -> "' + detail + '"; '
-            if detail in old_cases:
+            if detail in st.session_state.matches:
                 graph += '"' + detail + '" -> "Old Case"; '
         graph += "}"
         st.graphviz_chart(graph)
@@ -115,20 +157,13 @@ with col2:
 with col3:
     with st.container(border=True):
         st.subheader("👤 Suspect Profile")
-        all_text = " ".join(st.session_state.messages).lower()
-        if "loan" in all_text:
-            scam_type = "Fake Loan"
-        elif "otp" in all_text or "kyc" in all_text or "bank" in all_text:
-            scam_type = "OTP / Bank Fraud"
-        elif "invest" in all_text or "crypto" in all_text or "trading" in all_text:
-            scam_type = "Fake Investment"
-        elif "parcel" in all_text or "courier" in all_text or "customs" in all_text:
-            scam_type = "Courier Fraud"
-        elif "job" in all_text:
-            scam_type = "Fake Part-Time Job"
-        else:
-            scam_type = "-"
         st.metric("Scam Type", scam_type)
         st.write("Persona:", persona)
         report = "Netra AI Report\nScam Type: " + scam_type + "\n" + "\n".join(extracted)
         st.download_button("Download Report", report, "report.txt")
+
+with st.container(border=True):
+    st.subheader("🗄️ Database-la irukka details")
+    rows = db.execute("SELECT detail, scam_type FROM cases").fetchall()
+    for detail, saved_type in rows:
+        st.write("-", detail, "|", saved_type)
