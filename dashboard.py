@@ -127,7 +127,7 @@ with col3:
         elif "job" in all_text:
             scam_type = "Fake Part-Time Job"
         else:
-            scam_type = "Innum theriyala"
+            scam_type = " "
         st.metric("Scam Type", scam_type)
         st.write("Persona:", persona)
         report = "Netra AI Report\nScam Type: " + scam_type + "\n" + "\n".join(extracted)
