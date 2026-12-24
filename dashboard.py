@@ -10,76 +10,73 @@ st.set_page_config(page_title="Netra AI", page_icon="🛡️", layout="wide")
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
-* { font-family: 'Poppins', sans-serif !important; }
-.stApp {
-    background: linear-gradient(135deg, #020617, #0f2a4a, #164e63);
-    background-size: 200% 200%;
-    animation: bgmove 8s ease infinite;
-}
-@keyframes bgmove {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-h2, h3 {
-    color: #ffffff !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.4px;
-    border-bottom: 3px solid #22d3ee;
-    padding-bottom: 6px;
-}
-p, label, span { color: #ffffff !important; font-size: 16px; }
-button p, button span { color: #111827 !important; }
-div[data-testid="stAlert"] p { color: #111827 !important; }
-input, textarea { color: #111827 !important; background: white !important; }
-div[data-baseweb="select"] > div { background: white !important; color: #111827 !important; }
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
+* { font-family: 'Manrope', sans-serif !important; }
+.stApp { background: #070b1d; }
+.block-container { max-width: 1450px; padding-top: 1.2rem; }
+header[data-testid='stHeader'] { background: transparent !important; }
+h2, h3 { color: #ffffff !important; font-weight: 800 !important; letter-spacing: .2px; }
+p, label, span, li { color: #e5e7eb !important; font-size: 15px; }
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: linear-gradient(160deg, #ffffff, #e0f2fe);
-    border: 2px solid #38bdf8;
-    border-radius: 20px;
+    background: linear-gradient(160deg, #111735, #0d1430);
+    border: 1px solid #2b3566;
+    border-radius: 18px;
     padding: 18px;
-    box-shadow: 0 8px 24px rgba(2,132,199,0.35);
-    animation: fadein 0.7s ease;
+    box-shadow: 0 10px 28px rgba(0,0,0,.28);
 }
-@keyframes fadein {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+div[data-testid="stVerticalBlockBorderWrapper"] h2,
+div[data-testid="stVerticalBlockBorderWrapper"] h3,
+div[data-testid="stVerticalBlockBorderWrapper"] p,
+div[data-testid="stVerticalBlockBorderWrapper"] label,
+div[data-testid="stVerticalBlockBorderWrapper"] span,
+div[data-testid="stVerticalBlockBorderWrapper"] li { color: #f8fafc !important; }
+section[data-testid="stSidebar"] { background: #0a1029 !important; border-right: 1px solid #232b55; }
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span { color: #ffffff !important; }
+input, textarea { color: #111827 !important; background: #ffffff !important; border-radius: 10px !important; }
+div[data-baseweb="select"] > div { background: #ffffff !important; color: #111827 !important; border-radius: 10px !important; }
+button {
+    background: linear-gradient(90deg, #7c3aed, #8b5cf6) !important;
+    color: #ffffff !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    transition: transform .18s ease, filter .18s ease;
 }
-button { border-radius: 12px !important; transition: transform 0.2s ease; }
-button:hover { transform: scale(1.05); }
-.hero { text-align: center; color: white; padding: 22px 10px; }
-.hero h1 {
-    color: white !important;
-    font-size: 52px;
-    text-shadow: 0 0 18px #22d3ee;
-    margin: 4px;
+button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+button p, button span { color: #ffffff !important; }
+div[data-testid="stAlert"] { border-radius: 12px; }
+div[data-testid="stAlert"] p { color: #111827 !important; }
+div[data-testid="stMetricValue"] { color: #a78bfa !important; font-weight: 800 !important; }
+.hero {
+    background: linear-gradient(120deg, #17113d, #24135f 55%, #111735);
+    border: 1px solid #3b2f7a;
+    border-radius: 20px;
+    padding: 26px 30px;
+    margin-bottom: 18px;
 }
-.hero p { color: #cffafe !important; font-size: 18px; }
-.dolls { font-size: 46px; animation: floaty 2s ease-in-out infinite; }
-@keyframes floaty {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-}
-.siren { font-size: 28px; animation: blink 1s infinite; }
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.25; }
-}
+.hero h1 { color: #ffffff !important; font-size: 42px; margin: 0; }
+.hero h1 span { color: #a78bfa; }
+.hero p { color: #cbd5e1 !important; font-size: 17px; margin: 6px 0 0; }
+.hero .tag { color: #ddd6fe !important; font-weight: 700; }
 </style>
-
 <div class="hero">
-    <div class="dolls">👮‍♀️ 🕵️ 🤖 🛡️</div>
-    <h1>Netra AI</h1>
-    <p>Police Honeypot Dashboard • Team Aran</p>
-    <div class="siren">🚨 Cyber Crime Wing 🚨</div>
+    <h1>Welcome to <span>Netra AI</span></h1>
+    <p>Your AI-powered partner in cyber safety</p>
+    <p class="tag">Detect • Analyze • Protect &nbsp; | &nbsp; Stop Scams. Secure Tomorrow.</p>
 </div>
 """, unsafe_allow_html=True)
 
 db = sqlite3.connect("netra.db", check_same_thread=False)
 db.execute("CREATE TABLE IF NOT EXISTS cases (detail TEXT PRIMARY KEY, scam_type TEXT)")
-db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)",
-           ("quickjob@okaxis", "Fake Part-Time Job"))
+columns = [row[1] for row in db.execute("PRAGMA table_info(cases)")]
+if "status" not in columns:
+    db.execute("ALTER TABLE cases ADD COLUMN status TEXT DEFAULT 'Investigating'")
+db.execute("INSERT OR IGNORE INTO cases (detail, scam_type, status) VALUES (?, ?, ?)",
+           ("quickjob@okaxis", "Fake Part-Time Job", "Investigating"))
 db.commit()
 
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
@@ -96,6 +93,53 @@ if "page" not in st.session_state:
     st.session_state.page = 1
 if "officer_approved" not in st.session_state:
     st.session_state.officer_approved = False
+if "audit_logs" not in st.session_state:
+    st.session_state.audit_logs = []
+
+def add_audit(event):
+    time_now = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M:%S %p IST")
+    st.session_state.audit_logs.append(time_now + " - " + event)
+
+with st.sidebar:
+    st.subheader("🛡️ Netra AI")
+    st.write("Detect • Analyze • Protect")
+    theme = st.radio("Theme", ["Dark", "Light"], horizontal=True)
+    if st.session_state.officer_approved:
+        if st.button("📊 Dashboard", key="side_dashboard"):
+            st.session_state.page = 2
+            st.rerun()
+        if st.button("📈 Analytics & Database", key="side_analytics"):
+            st.session_state.page = 3
+            st.rerun()
+    st.write("Stay Safe Online")
+    st.caption("Think. Verify. Report.")
+
+if theme == "Light":
+    st.markdown("""
+    <style>
+    .stApp { background: linear-gradient(135deg, #e0f2fe, #f8fafc) !important; }
+    h2, h3, p, label, span { color: #0f172a !important; }
+    .hero { background: linear-gradient(120deg, #ede9fe, #e0f2fe); border-color: #c4b5fd; }
+    .hero h1 { color: #0f172a !important; text-shadow: none; }
+    .hero p, .hero .tag { color: #334155 !important; }
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background: #ffffff !important; border-color: #dbeafe;
+        box-shadow: 0 8px 24px rgba(15,23,42,.08);
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] h2,
+    div[data-testid="stVerticalBlockBorderWrapper"] h3,
+    div[data-testid="stVerticalBlockBorderWrapper"] p,
+    div[data-testid="stVerticalBlockBorderWrapper"] label,
+    div[data-testid="stVerticalBlockBorderWrapper"] span,
+    div[data-testid="stVerticalBlockBorderWrapper"] li { color: #0f172a !important; }
+    section[data-testid="stSidebar"] { background: #ffffff !important; }
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] span { color: #0f172a !important; }
+    </style>
+    """, unsafe_allow_html=True)
 
 # Page 1: Officer security approval
 if st.session_state.page == 1:
@@ -112,6 +156,7 @@ if st.session_state.page == 1:
             if next_page:
                 if username == "officer" and password == "netra123" and approve:
                     st.session_state.officer_approved = True
+                    add_audit("Officer approved and logged in")
                     st.session_state.page = 2
                     st.rerun()
                 elif not approve:
@@ -133,8 +178,8 @@ if st.session_state.page == 3:
         st.session_state.officer_approved = False
         st.rerun()
 
-    rows = db.execute("SELECT detail, scam_type FROM cases").fetchall()
-    type_counts = Counter(saved_type for _, saved_type in rows)
+    rows = db.execute("SELECT detail, scam_type, status FROM cases").fetchall()
+    type_counts = Counter(saved_type for _, saved_type, _ in rows)
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Total Saved Case Details", len(rows))
     m2.metric("Scam Types", len([name for name in type_counts if name != "-"]))
@@ -148,13 +193,21 @@ if st.session_state.page == 3:
             st.write("This graph shows how many saved case details belong to each scam type.")
             st.write("Example: Fake Loan = 3 means 3 saved details are linked to loan scams.")
             if type_counts:
-                st.bar_chart({"Number of Case Details": dict(type_counts)})
+                max_count = max(type_counts.values())
+                for saved_type, count in type_counts.most_common():
+                    percent = round(count * 100 / len(rows)) if rows else 0
+                    width = round(count * 100 / max_count)
+                    st.markdown(
+                        "<div style='margin:14px 0'>"
+                        "<div style='display:flex;justify-content:space-between'>"
+                        "<b>" + saved_type + "</b><span>" + str(count)
+                        + " case details (" + str(percent) + "%)</span></div>"
+                        "<div style='height:18px;background:#232b55;border-radius:99px;overflow:hidden;margin-top:6px'>"
+                        "<div style='height:100%;width:" + str(width)
+                        + "%;background:linear-gradient(90deg,#7c3aed,#22d3ee);border-radius:99px'></div>"
+                        "</div></div>", unsafe_allow_html=True)
             else:
                 st.write("No saved case details yet.")
-            for saved_type, count in type_counts.most_common():
-                percent = round(count * 100 / len(rows)) if rows else 0
-                st.write("• " + saved_type + ": " + str(count)
-                         + " case details (" + str(percent) + "%)")
 
     with security_col:
         with st.container(border=True):
@@ -170,13 +223,14 @@ if st.session_state.page == 3:
     with st.container(border=True):
         st.subheader("🗄️ Case Database")
         mask_details = st.toggle("Mask Personal Details", value=True)
-        csv_lines = ["detail,scam_type"]
-        for detail, saved_type in rows:
+        csv_lines = ["detail,scam_type,status"]
+        for detail, saved_type, status in rows:
             shown = detail[:2] + "****" + detail[-2:] if mask_details and len(detail) > 4 else detail
-            csv_lines.append(shown + "," + saved_type)
+            csv_lines.append(shown + "," + saved_type + "," + status)
             col_a, col_b = st.columns([4, 1])
-            col_a.write("💾 " + shown + " | " + saved_type)
+            col_a.write("💾 " + shown + " | " + saved_type + " | Status: " + status)
             if col_b.button("🗑️ Delete", key="delete_" + detail):
+                add_audit("Officer deleted a saved case detail")
                 db.execute("DELETE FROM cases WHERE detail = ?", (detail,))
                 db.commit()
                 st.rerun()
@@ -232,6 +286,7 @@ with right:
             st.error("Safety block: do not enter a real OTP, PIN, password or CVV.")
         elif send and approved and not st.session_state.stopped:
             st.session_state.messages.append("Scammer: " + scammer_message)
+            add_audit("Simulated scammer message received")
             history = chr(10).join(st.session_state.messages)
             prompt = (
                 "You are a fake " + persona + " persona in a police honeypot demo. "
@@ -283,8 +338,11 @@ for detail in extracted:
             "SELECT detail FROM cases WHERE detail = ?", (detail,)).fetchone()
         if found:
             st.session_state.matches.append(detail)
-        db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)",
-                   (detail, scam_type))
+            add_audit("Duplicate scam alert generated")
+        else:
+            add_audit("New case detail saved to database")
+        db.execute("INSERT OR IGNORE INTO cases (detail, scam_type, status) VALUES (?, ?, ?)",
+                   (detail, scam_type, "Investigating"))
         db.commit()
         st.session_state.checked.append(detail)
 
@@ -292,6 +350,22 @@ risk_score = min(100, len(extracted) * 15 + len(st.session_state.matches) * 25
                  + sum(15 for word in ["otp", "fee", "urgent", "block", "kyc"]
                        if word in all_text))
 risk_level = "High" if risk_score >= 70 else "Medium" if risk_score >= 40 else "Low"
+reason_words = [word for word in ["job", "loan", "otp", "kyc", "bank", "invest",
+                "crypto", "parcel", "courier", "fee", "urgent"] if word in all_text]
+confidence = 0 if scam_type == "-" else min(96, 65 + len(reason_words) * 8)
+risk_reasons = []
+if "fee" in all_text:
+    risk_reasons.append("Advance fee requested")
+if "otp" in all_text or "kyc" in all_text:
+    risk_reasons.append("OTP/KYC pressure detected")
+if "urgent" in all_text or "block" in all_text:
+    risk_reasons.append("Urgency or account-block threat detected")
+if extracted:
+    risk_reasons.append(str(len(extracted)) + " suspect detail(s) extracted")
+if st.session_state.matches:
+    risk_reasons.append("Duplicate detail matched an old case")
+if not risk_reasons:
+    risk_reasons.append("No strong risk signal yet")
 
 col1, col2, col3 = st.columns(3)
 
@@ -329,12 +403,19 @@ with col3:
         st.subheader("👤 Suspect Profile")
         st.metric("Scam Type", scam_type)
         st.metric("AI Risk Score", str(risk_score) + " / 100", risk_level)
+        st.write("Classification Confidence:", str(confidence) + "%")
+        st.write("Reason Words:", ", ".join(reason_words) if reason_words else "-")
+        st.write("Risk Reasons:")
+        for reason in risk_reasons:
+            st.write("•", reason)
         st.write("Persona:", persona)
         now = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
         report_lines = [
             "Netra AI Report", "Generated: " + now, "Persona: " + persona,
             "Scam Type: " + scam_type,
             "Risk Score: " + str(risk_score) + "/100 (" + risk_level + ")",
+            "Classification Confidence: " + str(confidence) + "%",
+            "Risk Reasons: " + "; ".join(risk_reasons),
             "", "Extracted Details:",
         ] + ["- " + detail for detail in extracted] + [
             "", "Duplicate Matches:",
@@ -345,6 +426,24 @@ with col3:
         ]
         report = chr(10).join(report_lines)
         st.download_button("📄 Download Report", report, "report.txt")
+
+summary_col, timeline_col = st.columns(2)
+with summary_col:
+    with st.container(border=True):
+        st.subheader("🧠 AI Investigation Summary")
+        st.write("Persona", persona, "is investigating a", scam_type, "case.")
+        st.write(len(extracted), "detail(s) extracted and",
+                 len(st.session_state.matches), "duplicate alert(s) found.")
+        st.write("Risk is", risk_level, "at", str(risk_score) + "/100.")
+        st.write("Next action: officer verification and account blocking request.")
+with timeline_col:
+    with st.container(border=True):
+        st.subheader("🕒 Evidence Timeline & Audit Logs")
+        if st.session_state.audit_logs:
+            for log in st.session_state.audit_logs:
+                st.write("•", log)
+        else:
+            st.write("No evidence events yet.")
 
 with st.container(border=True):
     st.subheader("📊 Analytics & Database")
