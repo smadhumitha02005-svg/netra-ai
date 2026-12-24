@@ -145,16 +145,21 @@ if st.session_state.page == 3:
     with chart_col:
         with st.container(border=True):
             st.subheader("📈 Cases by Scam Type")
+            st.write("This graph shows how many saved case details belong to each scam type.")
+            st.write("Example: Fake Loan = 3 means 3 saved details are linked to loan scams.")
             if type_counts:
-                st.bar_chart({"Case Details": dict(type_counts)})
+                st.bar_chart({"Number of Case Details": dict(type_counts)})
             else:
                 st.write("No saved case details yet.")
-            for saved_type, count in type_counts.items():
-                st.write(saved_type, ":", count)
+            for saved_type, count in type_counts.most_common():
+                percent = round(count * 100 / len(rows)) if rows else 0
+                st.write("• " + saved_type + ": " + str(count)
+                         + " case details (" + str(percent) + "%)")
 
     with security_col:
         with st.container(border=True):
             st.subheader("🔐 Database Security")
+            st.write("Purpose: protect saved case details and show judges how the database is kept safe.")
             st.write("• Officer password approval is required.")
             st.write("• Personal details are masked by default.")
             st.write("• API key is kept in Streamlit Secrets, not GitHub.")
