@@ -96,6 +96,15 @@ if "officer_approved" not in st.session_state:
 if "audit_logs" not in st.session_state:
     st.session_state.audit_logs = []
 
+def check_old_case(detail):
+    # Demo mode: check the local SQLite database.
+    # Future: with official permission, replace this local check
+    # with a secure police database API call.
+    found = db.execute(
+        "SELECT detail FROM cases WHERE detail = ?", (detail,)).fetchone()
+    return found is not None
+
+
 def add_audit(event):
     time_now = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M:%S %p IST")
     st.session_state.audit_logs.append(time_now + " - " + event)
@@ -334,9 +343,7 @@ for message in st.session_state.messages:
 
 for detail in extracted:
     if detail not in st.session_state.checked:
-        found = db.execute(
-            "SELECT detail FROM cases WHERE detail = ?", (detail,)).fetchone()
-        if found:
+        if check_old_case(detail):
             st.session_state.matches.append(detail)
             add_audit("Duplicate scam alert generated")
         else:
