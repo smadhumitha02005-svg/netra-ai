@@ -1,4 +1,6 @@
 import sqlite3
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import streamlit as st
 from google import genai
 
@@ -211,7 +213,9 @@ with col3:
         st.subheader("👤 Suspect Profile")
         st.metric("Scam Type", scam_type)
         st.write("Persona:", persona)
-        report = "Netra AI Report" + chr(10) + "Scam Type: " + scam_type + chr(10) + chr(10).join(extracted)
+        now = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
+        report = ("Netra AI Report" + chr(10) + "Generated: " + now + chr(10)
+                  + "Scam Type: " + scam_type + chr(10) + chr(10).join(extracted))
         st.download_button("📄 Download Report", report, "report.txt")
 
 with st.container(border=True):
