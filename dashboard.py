@@ -1,5 +1,6 @@
 import re
 import sqlite3
+from collections import Counter
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import streamlit as st
@@ -102,7 +103,7 @@ if st.session_state.page == 1:
     with center:
         with st.container(border=True):
             st.subheader("🔐 Officer Approval")
-            st.write("Security password kuduthu next page poganum.")
+            st.write("Enter the security password to continue.")
             with st.form("officer_login"):
                 username = st.text_input("Officer Username")
                 password = st.text_input("Security Password", type="password")
@@ -114,10 +115,68 @@ if st.session_state.page == 1:
                     st.session_state.page = 2
                     st.rerun()
                 elif not approve:
-                    st.error("Officer Approve tick pannu.")
+                    st.error("Please tick Officer Approve.")
                 else:
                     st.error("Username or password wrong.")
             st.caption("Demo login: officer / netra123")
+    st.stop()
+
+# Page 3: Analytics, database and security
+if st.session_state.page == 3:
+    st.subheader("📊 Analytics Dashboard")
+    nav1, nav2 = st.columns(2)
+    if nav1.button("⬅️ Back to Project Page"):
+        st.session_state.page = 2
+        st.rerun()
+    if nav2.button("🔐 Back to Approval Page"):
+        st.session_state.page = 1
+        st.session_state.officer_approved = False
+        st.rerun()
+
+    rows = db.execute("SELECT detail, scam_type FROM cases").fetchall()
+    type_counts = Counter(saved_type for _, saved_type in rows)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Total Saved Case Details", len(rows))
+    m2.metric("Scam Types", len([name for name in type_counts if name != "-"]))
+    m3.metric("Duplicate Alerts", len(st.session_state.matches))
+    m4.metric("Chat Messages", len(st.session_state.messages))
+
+    chart_col, security_col = st.columns(2)
+    with chart_col:
+        with st.container(border=True):
+            st.subheader("📈 Cases by Scam Type")
+            if type_counts:
+                st.bar_chart({"Case Details": dict(type_counts)})
+            else:
+                st.write("No saved case details yet.")
+            for saved_type, count in type_counts.items():
+                st.write(saved_type, ":", count)
+
+    with security_col:
+        with st.container(border=True):
+            st.subheader("🔐 Database Security")
+            st.write("• Officer password approval is required.")
+            st.write("• Personal details are masked by default.")
+            st.write("• API key is kept in Streamlit Secrets, not GitHub.")
+            st.write("• Demo uses fake details only.")
+            st.write("• Officer can delete saved details.")
+            st.write("• Real police database needs official permission.")
+
+    with st.container(border=True):
+        st.subheader("🗄️ Case Database")
+        mask_details = st.toggle("Mask Personal Details", value=True)
+        csv_lines = ["detail,scam_type"]
+        for detail, saved_type in rows:
+            shown = detail[:2] + "****" + detail[-2:] if mask_details and len(detail) > 4 else detail
+            csv_lines.append(shown + "," + saved_type)
+            col_a, col_b = st.columns([4, 1])
+            col_a.write("💾 " + shown + " | " + saved_type)
+            if col_b.button("🗑️ Delete", key="delete_" + detail):
+                db.execute("DELETE FROM cases WHERE detail = ?", (detail,))
+                db.commit()
+                st.rerun()
+        st.download_button("Download Database CSV", chr(10).join(csv_lines),
+                           "netra-database.csv", mime="text/csv")
     st.stop()
 
 # Page 2: Netra AI project dashboard
@@ -128,13 +187,18 @@ with left:
         st.subheader("👮 Officer Control")
         persona = st.selectbox("Select Persona", [
             "Student - Part Time Job", "Loan Applicant", "Bank Customer",
-            "Investor", "Parcel Receiver",
-        ])
+            "Investor", "Parcel Receiver", "Senior Citizen", "Job Seeker",
+            "Online Seller", "Farmer", "Homemaker", "Crypto Trader",
+            "College Student",
+        ], key="persona")
         approved = st.session_state.officer_approved
         st.success("✅ Officer Approved")
         if st.button("⬅️ Back to Approval Page"):
             st.session_state.page = 1
             st.session_state.officer_approved = False
+            st.rerun()
+        if st.button("📊 Next: Analytics & Database ➤"):
+            st.session_state.page = 3
             st.rerun()
         if st.button("🛑 Stop Chat"):
             st.session_state.stopped = True
@@ -160,7 +224,7 @@ with right:
             r"|\b(password|passwd|pwd)\b\s*[:=-]\s*\S+"
         )
         if send and re.search(secret_pattern, scammer_message.lower()):
-            st.error("Safety block: real OTP, PIN, password or CVV enter pannaadha.")
+            st.error("Safety block: do not enter a real OTP, PIN, password or CVV.")
         elif send and approved and not st.session_state.stopped:
             st.session_state.messages.append("Scammer: " + scammer_message)
             history = chr(10).join(st.session_state.messages)
@@ -278,12 +342,5 @@ with col3:
         st.download_button("📄 Download Report", report, "report.txt")
 
 with st.container(border=True):
-    st.subheader("🗄️ Saved Database Details")
-    rows = db.execute("SELECT detail, scam_type FROM cases").fetchall()
-    for detail, saved_type in rows:
-        col_a, col_b = st.columns([4, 1])
-        col_a.write("💾 " + detail + " | " + saved_type)
-        if col_b.button("🗑️ Delete", key="delete_" + detail):
-            db.execute("DELETE FROM cases WHERE detail = ?", (detail,))
-            db.commit()
-            st.rerun()
+    st.subheader("📊 Analytics & Database")
+    st.write("Click Next in Officer Control to view case counts, graphs and the secure database.")
