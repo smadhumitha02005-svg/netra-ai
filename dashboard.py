@@ -1,3 +1,4 @@
+import re
 import sqlite3
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -90,7 +91,36 @@ if "matches" not in st.session_state:
     st.session_state.matches = []
 if "checked" not in st.session_state:
     st.session_state.checked = []
+if "page" not in st.session_state:
+    st.session_state.page = 1
+if "officer_approved" not in st.session_state:
+    st.session_state.officer_approved = False
 
+# Page 1: Officer security approval
+if st.session_state.page == 1:
+    _, center, _ = st.columns([1, 1.2, 1])
+    with center:
+        with st.container(border=True):
+            st.subheader("🔐 Officer Approval")
+            st.write("Security password kuduthu next page poganum.")
+            with st.form("officer_login"):
+                username = st.text_input("Officer Username")
+                password = st.text_input("Security Password", type="password")
+                approve = st.checkbox("Officer Approve")
+                next_page = st.form_submit_button("Next Page ➤")
+            if next_page:
+                if username == "officer" and password == "netra123" and approve:
+                    st.session_state.officer_approved = True
+                    st.session_state.page = 2
+                    st.rerun()
+                elif not approve:
+                    st.error("Officer Approve tick pannu.")
+                else:
+                    st.error("Username or password wrong.")
+            st.caption("Demo login: officer / netra123")
+    st.stop()
+
+# Page 2: Netra AI project dashboard
 left, right = st.columns([1, 2])
 
 with left:
@@ -100,7 +130,12 @@ with left:
             "Student - Part Time Job", "Loan Applicant", "Bank Customer",
             "Investor", "Parcel Receiver",
         ])
-        approved = st.checkbox("Officer Approve")
+        approved = st.session_state.officer_approved
+        st.success("✅ Officer Approved")
+        if st.button("⬅️ Back to Approval Page"):
+            st.session_state.page = 1
+            st.session_state.officer_approved = False
+            st.rerun()
         if st.button("🛑 Stop Chat"):
             st.session_state.stopped = True
         if st.button("🔄 Start Again"):
@@ -116,10 +151,17 @@ with left:
 with right:
     with st.container(border=True):
         st.subheader("💬 Live Chat")
+        st.info("Demo only: use fake details. Never enter real OTP, PIN, password or CVV.")
         with st.form("chat_form", clear_on_submit=True):
             scammer_message = st.text_input("Enter scammer message")
             send = st.form_submit_button("Send ➤")
-        if send and approved and not st.session_state.stopped:
+        secret_pattern = (
+            r"\b(otp|pin|cvv)\b\s*[:=-]?\s*\d{3,8}\b"
+            r"|\b(password|passwd|pwd)\b\s*[:=-]\s*\S+"
+        )
+        if send and re.search(secret_pattern, scammer_message.lower()):
+            st.error("Safety block: real OTP, PIN, password or CVV enter pannaadha.")
+        elif send and approved and not st.session_state.stopped:
             st.session_state.messages.append("Scammer: " + scammer_message)
             history = chr(10).join(st.session_state.messages)
             prompt = (
@@ -144,15 +186,15 @@ with right:
                 st.success("🤖 " + message)
 
 all_text = " ".join(st.session_state.messages).lower()
-if "loan" in all_text:
+if "loan" in all_text or "கடன்" in all_text or "kadan" in all_text:
     scam_type = "Fake Loan"
-elif "otp" in all_text or "kyc" in all_text or "bank" in all_text:
+elif "otp" in all_text or "kyc" in all_text or "bank" in all_text or "வங்கி" in all_text:
     scam_type = "OTP / Bank Fraud"
-elif "invest" in all_text or "crypto" in all_text or "trading" in all_text:
+elif "invest" in all_text or "crypto" in all_text or "trading" in all_text or "முதலீடு" in all_text:
     scam_type = "Fake Investment"
-elif "parcel" in all_text or "courier" in all_text or "customs" in all_text:
+elif "parcel" in all_text or "courier" in all_text or "customs" in all_text or "பார்சல்" in all_text:
     scam_type = "Courier Fraud"
-elif "job" in all_text:
+elif "job" in all_text or "வேலை" in all_text or "velai" in all_text:
     scam_type = "Fake Part-Time Job"
 else:
     scam_type = "-"
@@ -177,6 +219,11 @@ for detail in extracted:
         db.commit()
         st.session_state.checked.append(detail)
 
+risk_score = min(100, len(extracted) * 15 + len(st.session_state.matches) * 25
+                 + sum(15 for word in ["otp", "fee", "urgent", "block", "kyc"]
+                       if word in all_text))
+risk_level = "High" if risk_score >= 70 else "Medium" if risk_score >= 40 else "Low"
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
@@ -185,7 +232,7 @@ with col1:
         for detail in extracted:
             st.write("📌", detail)
             if detail in st.session_state.matches:
-                st.warning("🚨 MATCH: " + detail + " found in an old case!")
+                st.warning("🚨 Duplicate Alert: " + detail + " already in an old case!")
             else:
                 st.success("✅ New detail saved to database")
 
@@ -212,10 +259,22 @@ with col3:
     with st.container(border=True):
         st.subheader("👤 Suspect Profile")
         st.metric("Scam Type", scam_type)
+        st.metric("AI Risk Score", str(risk_score) + " / 100", risk_level)
         st.write("Persona:", persona)
         now = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p IST")
-        report = ("Netra AI Report" + chr(10) + "Generated: " + now + chr(10)
-                  + "Scam Type: " + scam_type + chr(10) + chr(10).join(extracted))
+        report_lines = [
+            "Netra AI Report", "Generated: " + now, "Persona: " + persona,
+            "Scam Type: " + scam_type,
+            "Risk Score: " + str(risk_score) + "/100 (" + risk_level + ")",
+            "", "Extracted Details:",
+        ] + ["- " + detail for detail in extracted] + [
+            "", "Duplicate Matches:",
+        ] + ["- " + detail for detail in st.session_state.matches] + [
+            "", "Chat Transcript:",
+        ] + st.session_state.messages + [
+            "", "Safety: AI result is not final proof. Officer verification is mandatory.",
+        ]
+        report = chr(10).join(report_lines)
         st.download_button("📄 Download Report", report, "report.txt")
 
 with st.container(border=True):
